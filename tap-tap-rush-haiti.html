@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tap Tap Rush Haiti 🇭🇹</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Pacifico&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  :root {
+    --haiti-blue: #00209F;
+    --haiti-red: #D21034;
+    --gold: #FFD700;
+    --orange: #FF6B1A;
+    --teal: #00C9A7;
+    --sky: #87CEEB;
+    --night: #0a0a1a;
+    --sunset: #FF4500;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    user-select: none;
+  }
+
+  canvas { display: block; }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.5s ease;
+    z-index: 10;
+  }
+
+  .screen.hidden { opacity: 0; pointer-events: none; }
+
+  /* ===== LANDING PAGE ===== */
+  #landing {
+    background: linear-gradient(160deg, #00209F 0%, #0a0a3a 40%, #8B0000 100%);
+    overflow: hidden;
+  }
+
+  #landing::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 80%, rgba(255,107,26,0.3) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(0,201,167,0.2) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .stars {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 3s infinite alternate;
+  }
+
+  @keyframes twinkle {
+    0% { opacity: 0.2; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1.3); }
+  }
+
+  .game-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(4rem, 10vw, 9rem);
+    color: #fff;
+    text-align: center;
+    line-height: 0.9;
+    letter-spacing: 4px;
+    text-shadow:
+      0 0 60px rgba(255,107,26,0.8),
+      4px 4px 0 var(--haiti-red),
+      8px 8px 0 rgba(210,16,52,0.4);
+    position: relative;
+    z-index: 2;
+    animation: titlePulse 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes titlePulse {
+    0% { text-shadow: 0 0 60px rgba(255,107,26,0.8), 4px 4px 0 var(--haiti-red), 8px 8px 0 rgba(210,16,52,0.4); }
+    100% { text-shadow: 0 0 100px rgba(255,107,26,1), 4px 4px 0 var(--haiti-red), 8px 8px 0 rgba(210,16,52,0.6); }
+  }
+
+  .title-flag {
+    font-size: clamp(2rem, 5vw, 4rem);
+    display: block;
+    text-align: center;
+    margin-bottom: 0.2em;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+  }
+
+  .tagline {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1rem, 2.5vw, 1.6rem);
+    color: var(--gold);
+    text-align: center;
+    margin: 0.8rem 0 2.5rem;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    position: relative;
+    z-index: 2;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .btn {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+    letter-spacing: 3px;
+    padding: 0.9em 3em;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-width: 260px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.4s ease;
+  }
+
+  .btn:hover::after { left: 100%; }
+
+  .btn:hover { transform: scale(1.08) translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--haiti-red), #FF4444);
+    color: white;
+    box-shadow: 0 6px 25px rgba(210,16,52,0.5);
+  }
+
+  .btn-secondary {
+    background: linear-gradient(135deg, var(--haiti-blue), #1a3abf);
+    color: white;
+    box-shadow: 0 6px 25px rgba(0,32,159,0.5);
+  }
+
+  .btn-tertiary {
+    background: linear-gradient(135deg, var(--teal), #00a889);
+    color: white;
+    box-shadow: 0 6px 25px rgba(0,201,167,0.4);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #FFA500);
+    color: #1a1a1a;
+    box-shadow: 0 6px 25px rgba(255,215,0,0.5);
+  }
+
+  /* Moving tap-tap animation on landing */
+  .tapjak-anim {
+    position: absolute;
+    bottom: 80px;
+    animation: driveLanding 8s linear infinite;
+    z-index: 1;
+    font-size: 3rem;
+    opacity: 0.7;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+  }
+
+  @keyframes driveLanding {
+    0% { left: -120px; transform: scaleX(1); }
+    49% { left: calc(100% + 120px); transform: scaleX(1); }
+    50% { left: calc(100% + 120px); transform: scaleX(-1); }
+    99% { left: -120px; transform: scaleX(-1); }
+    100% { left: -120px; transform: scaleX(1); }
+  }
+
+  /* ===== HUD ===== */
+  #hud {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  #hud.hidden { display: none; }
+
+  .hud-top {
+    position: absolute;
+    top: 20px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 24px;
+    pointer-events: all;
+  }
+
+  .hud-panel {
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    padding: 10px 18px;
+    color: white;
+  }
+
+  .hud-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.7;
+    font-weight: 700;
+  }
+
+  .hud-value {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.8rem;
+    line-height: 1;
+    color: var(--gold);
+  }
+
+  .hud-coins { color: var(--gold); }
+  .hud-speed { color: var(--teal); }
+  .hud-dist { color: #fff; }
+
+  .speedometer {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    width: 120px;
+    height: 120px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(12px);
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fuel-bar {
+    position: absolute;
+    bottom: 30px;
+    left: 30px;
+    width: 150px;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .fuel-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .fuel-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00C9A7, #7FFF00);
+    border-radius: 5px;
+    transition: width 0.3s ease;
+    width: 100%;
+  }
+
+  .pause-btn {
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    width: 48px; height: 48px;
+    color: white;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    pointer-events: all;
+  }
+
+  .pause-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+
+  /* ===== PAUSE / GAME OVER ===== */
+  #pause-screen, #gameover-screen {
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(20px);
+  }
+
+  .modal-card {
+    background: linear-gradient(135deg, rgba(0,32,159,0.8), rgba(10,10,58,0.95));
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 28px;
+    padding: 3rem;
+    text-align: center;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3rem;
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin-bottom: 0.5rem;
+  }
+
+  .modal-subtitle {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0 2rem;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 1rem;
+  }
+
+  .stat-box .stat-val {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    color: var(--gold);
+  }
+
+  .stat-box .stat-lbl {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  /* ===== CUSTOMIZATION ===== */
+  #customize-screen {
+    background: linear-gradient(160deg, #0a0a3a 0%, #1a0a2e 100%);
+    overflow-y: auto;
+  }
+
+  .customize-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    max-width: 700px;
+    width: 90%;
+    margin: 1rem 0;
+  }
+
+  .custom-card {
+    background: rgba(255,255,255,0.07);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    padding: 1.2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    color: white;
+  }
+
+  .custom-card:hover, .custom-card.active {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.1);
+    transform: scale(1.05);
+  }
+
+  .custom-card .card-emoji { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+  .custom-card .card-label { font-size: 0.8rem; font-weight: 700; }
+  .custom-card .card-sub { font-size: 0.65rem; opacity: 0.6; margin-top: 0.2rem; }
+
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.5rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin: 1.2rem 0 0.5rem;
+    text-align: left;
+    max-width: 700px;
+    width: 90%;
+  }
+
+  /* ===== ABOUT ===== */
+  #about-screen {
+    background: linear-gradient(160deg, #00209F 0%, #0a1a4a 50%, #8B0000 100%);
+    overflow-y: auto;
+    padding: 2rem;
+  }
+
+  .about-card {
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 2.5rem;
+    max-width: 640px;
+    width: 100%;
+    color: white;
+    line-height: 1.7;
+  }
+
+  .about-card h2 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.5rem;
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin-bottom: 1rem;
+  }
+
+  .about-card p {
+    margin-bottom: 1rem;
+    opacity: 0.9;
+  }
+
+  .flag-strip {
+    height: 8px;
+    background: linear-gradient(90deg, var(--haiti-blue) 50%, var(--haiti-red) 50%);
+    border-radius: 4px;
+    margin: 1.5rem 0;
+  }
+
+  /* ===== WEATHER BANNER ===== */
+  #weather-banner {
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 6px 18px;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 700;
+    z-index: 6;
+    opacity: 0;
+    transition: opacity 1s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* ===== POWERUP TOAST ===== */
+  #powerup-toast {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(135deg, var(--haiti-red), var(--orange));
+    color: white;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.5rem;
+    letter-spacing: 3px;
+    padding: 0.6em 1.5em;
+    border-radius: 50px;
+    z-index: 20;
+    pointer-events: none;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+
+  #powerup-toast.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+
+  /* ===== COIN POPUP ===== */
+  .coin-popup {
+    position: absolute;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.5rem;
+    color: var(--gold);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    pointer-events: none;
+    z-index: 15;
+    animation: coinFloat 1s ease-out forwards;
+  }
+
+  @keyframes coinFloat {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-80px); opacity: 0; }
+  }
+
+  /* ===== MODE SELECT ===== */
+  #mode-select {
+    background: linear-gradient(160deg, #0a0a3a 0%, #1a0020 100%);
+  }
+
+  .mode-cards {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 800px;
+  }
+
+  .mode-card {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    color: white;
+    width: 200px;
+  }
+
+  .mode-card:hover {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.1);
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+
+  .mode-card .mode-emoji { font-size: 3rem; margin-bottom: 0.8rem; }
+  .mode-card .mode-name { font-family: 'Bebas Neue', cursive; font-size: 1.5rem; letter-spacing: 2px; color: var(--gold); }
+  .mode-card .mode-desc { font-size: 0.75rem; opacity: 0.7; margin-top: 0.4rem; line-height: 1.4; }
+
+  /* ===== NAV BAR ===== */
+  .nav-back {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.5em 1.2em;
+    cursor: pointer;
+    transition: all 0.2s;
+    z-index: 100;
+    pointer-events: all;
+  }
+
+  .nav-back:hover { background: rgba(255,255,255,0.2); transform: translateX(-3px); }
+
+  /* ===== MODE BADGE ===== */
+  .mode-badge {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 4px 14px;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* ===== LEADERBOARD ===== */
+  .leaderboard {
+    max-width: 500px;
+    width: 90%;
+    margin-top: 1rem;
+  }
+
+  .lb-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1.2rem;
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+    color: white;
+    font-weight: 700;
+  }
+
+  .lb-rank {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    color: var(--gold);
+    min-width: 30px;
+  }
+
+  .lb-name { flex: 1; font-size: 0.9rem; }
+  .lb-score { font-family: 'Bebas Neue', cursive; font-size: 1.3rem; color: var(--teal); }
+
+  /* ===== CAMERA BTN ===== */
+  .cam-btn {
+    position: absolute;
+    bottom: 100px;
+    right: 30px;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    width: 46px; height: 46px;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: all;
+    transition: all 0.2s;
+    z-index: 6;
+  }
+
+  .cam-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+
+  /* ===== LOADING ===== */
+  #loading-screen {
+    background: #000;
+    z-index: 100;
+  }
+
+  .loader-bar {
+    width: 300px;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 1.5rem;
+  }
+
+  .loader-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--haiti-blue), var(--haiti-red));
+    border-radius: 3px;
+    animation: loadAnim 2s ease-in-out forwards;
+  }
+
+  @keyframes loadAnim {
+    0% { width: 0%; }
+    100% { width: 100%; }
+  }
+
+  /* Boost effect */
+  #boost-effect {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(255,107,26,0.3) 100%);
+    transition: opacity 0.2s;
+  }
+
+  #boost-effect.active { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- CANVAS -->
+<canvas id="gameCanvas"></canvas>
+
+<!-- LOADING -->
+<div class="screen" id="loading-screen">
+  <span style="font-size:4rem; margin-bottom:1rem">🇭🇹</span>
+  <div style="font-family:'Bebas Neue',cursive; font-size:2.5rem; color:white; letter-spacing:4px;">Loading...</div>
+  <div style="color:rgba(255,255,255,0.5); font-size:0.85rem; margin-top:0.3rem;">Tap Tap Rush Haiti</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- LANDING -->
+<div class="screen" id="landing">
+  <div class="stars" id="stars"></div>
+  <div class="tapjak-anim">🚌</div>
+
+  <span class="title-flag">🇭🇹</span>
+  <div class="game-title">Tap Tap<br>Rush Haiti</div>
+  <div class="tagline">Kouri nan lari lakay 🏝️</div>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" id="btn-play">▶ JOUWÉ KOUNYE A</button>
+    <button class="btn btn-secondary" id="btn-customize">🎨 Customize Tap Tap</button>
+    <button class="btn btn-tertiary" id="btn-about">🇭🇹 About</button>
+  </div>
+</div>
+
+<!-- MODE SELECT -->
+<div class="screen hidden" id="mode-select">
+  <button class="nav-back" id="back-from-mode">← Back</button>
+  <div style="font-family:'Bebas Neue',cursive; font-size:3rem; color:var(--gold); letter-spacing:3px; margin-bottom:0.3rem;">SELECT MODE</div>
+  <div style="color:rgba(255,255,255,0.5); font-size:0.85rem; margin-bottom:2rem;">Choose your driving experience</div>
+  <div class="mode-cards">
+    <div class="mode-card" id="mode-classic">
+      <div class="mode-emoji">🏁</div>
+      <div class="mode-name">Classic</div>
+      <div class="mode-desc">Endless drive. Survive as long as you can!</div>
+    </div>
+    <div class="mode-card" id="mode-time">
+      <div class="mode-emoji">⏱️</div>
+      <div class="mode-name">Time Rush</div>
+      <div class="mode-desc">60 seconds. Collect as many gourdes as possible!</div>
+    </div>
+    <div class="mode-card" id="mode-relax">
+      <div class="mode-emoji">🌴</div>
+      <div class="mode-name">Relax</div>
+      <div class="mode-desc">No crashes. Just drive and enjoy the vibes.</div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME CANVAS + HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-panel">
+      <div class="hud-label">💰 Gourdes</div>
+      <div class="hud-value hud-coins" id="hud-coins">0</div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="pause-btn" id="pause-btn">⏸</button>
+    </div>
+    <div class="hud-panel">
+      <div class="hud-label">📏 Distance</div>
+      <div class="hud-value hud-dist" id="hud-dist">0m</div>
+    </div>
+  </div>
+
+  <div class="mode-badge" id="mode-badge">CLASSIC</div>
+  <div id="weather-banner">☀️ Sunny Day</div>
+
+  <div class="speedometer">
+    <div style="font-family:'Bebas Neue',cursive; font-size:2rem; color:var(--teal)" id="hud-speed">0</div>
+    <div style="font-size:0.6rem; color:rgba(255,255,255,0.5); letter-spacing:1px;">KM/H</div>
+  </div>
+
+  <div class="fuel-bar">
+    <div class="hud-label">⛽ FUEL</div>
+    <div class="fuel-track">
+      <div class="fuel-fill" id="fuel-fill"></div>
+    </div>
+  </div>
+
+  <button class="cam-btn" id="cam-btn" title="Change Camera">📷</button>
+</div>
+
+<div id="boost-effect"></div>
+<div id="powerup-toast">⚡ BOOST!</div>
+
+<!-- PAUSE -->
+<div class="screen hidden" id="pause-screen">
+  <div class="modal-card">
+    <div class="modal-title">⏸ PAUSED</div>
+    <div class="modal-subtitle">Take a breath, mèt chauffeur</div>
+    <div style="display:flex; flex-direction:column; gap:0.8rem; margin-top:1.5rem;">
+      <button class="btn btn-primary" id="resume-btn">▶ Resume</button>
+      <button class="btn btn-secondary" id="restart-btn">🔄 Restart</button>
+      <button class="btn btn-tertiary" id="quit-btn">🏠 Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="screen hidden" id="gameover-screen">
+  <div class="modal-card">
+    <div class="modal-title">💥 GAME OVER</div>
+    <div class="modal-subtitle" id="go-subtitle">The road got the best of you!</div>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="go-dist">0</div>
+        <div class="stat-lbl">📏 Meters</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="go-coins">0</div>
+        <div class="stat-lbl">💰 Gourdes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="go-score">0</div>
+        <div class="stat-lbl">🏆 Score</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="go-best">0</div>
+        <div class="stat-lbl">⭐ Best</div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:0.8rem;">
+      <button class="btn btn-primary" id="play-again-btn">🔄 Play Again</button>
+      <button class="btn btn-gold" id="go-menu-btn">🏠 Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMIZE -->
+<div class="screen hidden" id="customize-screen">
+  <button class="nav-back" id="back-from-customize">← Back</button>
+  <div style="font-family:'Bebas Neue',cursive; font-size:2.5rem; color:var(--gold); letter-spacing:3px; margin-top:60px;">CUSTOMIZE TAP TAP</div>
+  <div style="color:rgba(255,255,255,0.5); font-size:0.85rem; margin-bottom:0.5rem;">Make it your own!</div>
+
+  <div class="section-title">🚌 Bus Style</div>
+  <div class="customize-grid" id="bus-styles">
+    <div class="custom-card active" data-bus="0">
+      <span class="card-emoji">🚌</span>
+      <div class="card-label">Classic Rouge</div>
+      <div class="card-sub">Port-au-Prince style</div>
+    </div>
+    <div class="custom-card" data-bus="1">
+      <span class="card-emoji">🚐</span>
+      <div class="card-label">Mountain Bleu</div>
+      <div class="card-sub">Northern Haiti</div>
+    </div>
+    <div class="custom-card" data-bus="2">
+      <span class="card-emoji">🎨</span>
+      <div class="card-label">Festival</div>
+      <div class="card-sub">Carnaval colors</div>
+    </div>
+    <div class="custom-card" data-bus="3">
+      <span class="card-emoji">🌊</span>
+      <div class="card-label">Côte des Arcadins</div>
+      <div class="card-sub">Coastal vibes</div>
+    </div>
+  </div>
+
+  <div class="section-title">🌍 Environment</div>
+  <div class="customize-grid" id="env-styles">
+    <div class="custom-card active" data-env="city">
+      <span class="card-emoji">🏙️</span>
+      <div class="card-label">Port-au-Prince</div>
+      <div class="card-sub">City streets</div>
+    </div>
+    <div class="custom-card" data-env="mountain">
+      <span class="card-emoji">⛰️</span>
+      <div class="card-label">Kenscoff</div>
+      <div class="card-sub">Mountain roads</div>
+    </div>
+    <div class="custom-card" data-env="coast">
+      <span class="card-emoji">🏖️</span>
+      <div class="card-label">Côte des Arcadins</div>
+      <div class="card-sub">Coastal highway</div>
+    </div>
+    <div class="custom-card" data-env="village">
+      <span class="card-emoji">🌴</span>
+      <div class="card-label">Jacmel</div>
+      <div class="card-sub">Village paths</div>
+    </div>
+  </div>
+
+  <div class="section-title">🌤️ Weather</div>
+  <div class="customize-grid" id="weather-styles">
+    <div class="custom-card active" data-weather="sunny">
+      <span class="card-emoji">☀️</span>
+      <div class="card-label">Sunny</div>
+    </div>
+    <div class="custom-card" data-weather="sunset">
+      <span class="card-emoji">🌅</span>
+      <div class="card-label">Sunset</div>
+    </div>
+    <div class="custom-card" data-weather="rain">
+      <span class="card-emoji">🌧️</span>
+      <div class="card-label">Rainy</div>
+    </div>
+    <div class="custom-card" data-weather="night">
+      <span class="card-emoji">🌙</span>
+      <div class="card-label">Night</div>
+    </div>
+  </div>
+
+  <div style="margin: 1.5rem 0 3rem;">
+    <button class="btn btn-primary" id="save-customize">✅ Save & Play</button>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="screen hidden" id="about-screen">
+  <button class="nav-back" id="back-from-about">← Back</button>
+  <div class="about-card" style="margin-top:70px;">
+    <h2>🇭🇹 About Tap Tap Rush Haiti</h2>
+    <div class="flag-strip"></div>
+    <p>
+      <strong style="color:var(--gold)">Tap Tap Rush Haiti</strong> is an endless runner driving game celebrating the vibrant culture, streets, and spirit of Haiti. Inspired by the iconic colorful tap-tap buses — Haiti's beloved public transport — this game brings Port-au-Prince and beyond to life on your screen.
+    </p>
+    <p>
+      Race through the busy streets of the capital, climb the winding roads of Kenscoff, cruise the Côte des Arcadins, and explore the charming paths of Jacmel — all while dodging traffic, collecting gourdes, and soaking in the beauty of Haitian life.
+    </p>
+    <div class="flag-strip"></div>
+    <p>
+      <strong style="color:var(--teal)">What is a Tap Tap?</strong><br>
+      A tap-tap is a colorfully decorated pickup truck or minibus used as shared public transportation in Haiti. Each one is a moving work of art — adorned with hand-painted religious mottos, popular slogans, and vibrant designs. They are an essential part of Haitian culture and daily life.
+    </p>
+    <div class="flag-strip"></div>
+    <p style="opacity:0.6; font-size:0.85rem;">
+      Built with ❤️ to celebrate Haitian culture and identity. Ayiti Cheri! 🇭🇹<br>
+      Three.js powered • Pure browser game • Mobile friendly
+    </p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ==========================================
+//  TAP TAP RUSH HAITI — Full Game Engine
+// ==========================================
+
+const canvas = document.getElementById('gameCanvas');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// ===== GAME STATE =====
+const GS = {
+  mode: 'classic',  // classic | time | relax
+  busStyle: 0,
+  env: 'city',
+  weather: 'sunny',
+  running: false,
+  paused: false,
+  over: false,
+  coins: 0,
+  distance: 0,
+  score: 0,
+  bestScore: parseInt(localStorage.getItem('ttrh_best') || '0'),
+  speed: 0,
+  fuel: 100,
+  boost: false,
+  boostTimer: 0,
+  timeLeft: 60,
+  cameraMode: 0, // 0=chase, 1=driver, 2=cinematic
+  lanePositions: [-3.5, -1.2, 1.2, 3.5],
+  playerLane: 1,
+  targetX: -1.2,
+  keys: {},
+  touchStartX: 0,
+  invincible: 0,
+};
+
+// ===== THREE.JS SETUP =====
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 500);
+
+// ===== ENVIRONMENT CONFIGS =====
+const ENV_CONFIGS = {
+  city:     { fogColor: 0x87CEEB, fogNear: 80, fogFar: 200, skyTop: 0x4A90D9, skyBot: 0xFDB97D, road: 0x333344, ground: 0x556B2F },
+  mountain: { fogColor: 0xC8E6C9, fogNear: 60, fogFar: 150, skyTop: 0x2E7D32, skyBot: 0xA5D6A7, road: 0x4A4A3A, ground: 0x3E7A3A },
+  coast:    { fogColor: 0x87CEEB, fogNear: 100, fogFar: 250, skyTop: 0x1565C0, skyBot: 0x80DEEA, road: 0x3A3A4A, ground: 0xE8C97A },
+  village:  { fogColor: 0xFFF9C4, fogNear: 80, fogFar: 180, skyTop: 0x8BC34A, skyBot: 0xFFECB3, road: 0x6D4C41, ground: 0x7CB342 },
+};
+
+const WEATHER_CONFIGS = {
+  sunny:  { ambient: 0.8, sunColor: 0xFFF8E1, rainActive: false },
+  sunset: { ambient: 0.6, sunColor: 0xFF6B1A, rainActive: false },
+  rain:   { ambient: 0.4, sunColor: 0x9E9E9E, rainActive: true  },
+  night:  { ambient: 0.2, sunColor: 0x3F51B5, rainActive: false },
+};
+
+const BUS_COLORS = [
+  { body: 0xD21034, trim: 0xFFD700, accent: 0x00209F },
+  { body: 0x1565C0, trim: 0xFFFFFF, accent: 0xFF6B1A },
+  { body: 0xFF6B1A, trim: 0xE91E63, accent: 0xFFFF00 },
+  { body: 0x00BCD4, trim: 0xFFFFFF, accent: 0x4CAF50 },
+];
+
+// ===== SCENE OBJECTS =====
+let ambientLight, sunLight;
+let road, roadPieces = [];
+let player, playerMesh;
+let obstacles = [], coins3d = [], powerups = [], scenery = [];
+let rainParticles = null, rainGeo, rainMat;
+let particlePool = [];
+let animFrame = null;
+
+// ===== SLOGANS ON BUSES =====
+const SLOGANS = ['Bondye Bon!', 'Viv Ayiti!', 'Merci Jesus', 'Dieu Merci', 'Paix et Amour', 'Avanse!', 'Fanm Vayan'];
+
+// ===== INIT THREE SCENE =====
+function initScene() {
+  // Fog
+  const ec = ENV_CONFIGS[GS.env];
+  const wc = WEATHER_CONFIGS[GS.weather];
+  scene.fog = new THREE.Fog(ec.fogColor, ec.fogNear, ec.fogFar);
+  scene.background = new THREE.Color(ec.fogColor);
+
+  // Lights
+  ambientLight = new THREE.AmbientLight(0xffffff, wc.ambient);
+  scene.add(ambientLight);
+
+  sunLight = new THREE.DirectionalLight(wc.sunColor, 1.2);
+  sunLight.position.set(20, 40, -10);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.width = 1024;
+  sunLight.shadow.mapSize.height = 1024;
+  scene.add(sunLight);
+
+  if (GS.weather === 'night') {
+    const moonLight = new THREE.DirectionalLight(0x9090CC, 0.3);
+    moonLight.position.set(-10, 20, 10);
+    scene.add(moonLight);
+  }
+
+  buildRoad();
+  buildPlayer();
+  buildInitialScenery();
+  if (wc.rainActive) buildRain();
+}
+
+// ===== ROAD =====
+function buildRoad() {
+  const ec = ENV_CONFIGS[GS.env];
+  const roadW = 12;
+  const pieceLen = 40;
+  const numPieces = 12;
+
+  // Ground plane
+  const groundGeo = new THREE.PlaneGeometry(200, 1000);
+  const groundMat = new THREE.MeshLambertMaterial({ color: ec.ground });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Road lane lines texture (procedural)
+  const lineMat = new THREE.MeshLambertMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.7 });
+
+  for (let i = 0; i < numPieces; i++) {
+    const roadGeo = new THREE.BoxGeometry(roadW, 0.05, pieceLen);
+    const roadMat = new THREE.MeshLambertMaterial({ color: ec.road });
+    const piece = new THREE.Mesh(roadGeo, roadMat);
+    piece.position.z = -i * pieceLen + 20;
+    piece.receiveShadow = true;
+    scene.add(piece);
+    roadPieces.push(piece);
+
+    // Lane dividers
+    for (let l = -1; l <= 1; l++) {
+      for (let j = 0; j < 4; j++) {
+        const dGeo = new THREE.BoxGeometry(0.15, 0.06, 2.5);
+        const divider = new THREE.Mesh(dGeo, lineMat);
+        divider.position.set(l * 2.4, 0.03, piece.position.z - pieceLen/2 + 5 + j * 10);
+        scene.add(divider);
+        roadPieces.push(divider);
+      }
+    }
+  }
+}
+
+// ===== PLAYER BUS =====
+function buildPlayer() {
+  const bc = BUS_COLORS[GS.busStyle];
+  const group = new THREE.Group();
+
+  // Body
+  const bodyGeo = new THREE.BoxGeometry(2.2, 1.6, 4.5);
+  const bodyMat = new THREE.MeshLambertMaterial({ color: bc.body });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.position.y = 0.9;
+  body.castShadow = true;
+  group.add(body);
+
+  // Roof
+  const roofGeo = new THREE.BoxGeometry(2, 0.3, 3.8);
+  const roofMat = new THREE.MeshLambertMaterial({ color: bc.trim });
+  const roof = new THREE.Mesh(roofGeo, roofMat);
+  roof.position.y = 1.85;
+  group.add(roof);
+
+  // Windshield
+  const winGeo = new THREE.BoxGeometry(1.9, 0.8, 0.1);
+  const winMat = new THREE.MeshLambertMaterial({ color: 0x87CEEB, transparent: true, opacity: 0.6 });
+  const windshield = new THREE.Mesh(winGeo, winMat);
+  windshield.position.set(0, 1.0, 2.15);
+  group.add(windshield);
+
+  // Side windows
+  [-1.05, 1.05].forEach(x => {
+    [0, -1.2].forEach(z => {
+      const sWinGeo = new THREE.BoxGeometry(0.1, 0.5, 0.9);
+      const sWin = new THREE.Mesh(sWinGeo, winMat);
+      sWin.position.set(x, 1.05, z);
+      group.add(sWin);
+    });
+  });
+
+  // Decorative stripe
+  const stripeGeo = new THREE.BoxGeometry(2.22, 0.25, 4.52);
+  const stripeMat = new THREE.MeshLambertMaterial({ color: bc.accent });
+  const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+  stripe.position.y = 0.5;
+  group.add(stripe);
+
+  // Wheels
+  const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.3, 16);
+  const wheelMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
+  [[-1.2, 1.5], [1.2, 1.5], [-1.2, -1.2], [1.2, -1.2]].forEach(([x, z]) => {
+    const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.set(x, 0.35, z);
+    group.add(wheel);
+    // Hubcap
+    const hubGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.32, 8);
+    const hubMat = new THREE.MeshLambertMaterial({ color: 0xCCCCCC });
+    const hub = new THREE.Mesh(hubGeo, hubMat);
+    hub.rotation.z = Math.PI / 2;
+    hub.position.set(x, 0.35, z);
+    group.add(hub);
+  });
+
+  // Headlights
+  const hlGeo = new THREE.BoxGeometry(0.35, 0.25, 0.1);
+  const hlMat = new THREE.MeshLambertMaterial({ color: 0xFFFF99, emissive: 0xFFFF44, emissiveIntensity: 0.5 });
+  [-0.6, 0.6].forEach(x => {
+    const hl = new THREE.Mesh(hlGeo, hlMat);
+    hl.position.set(x, 0.8, 2.26);
+    group.add(hl);
+  });
+
+  // Front bumper decor
+  const bumperGeo = new THREE.BoxGeometry(2.2, 0.2, 0.2);
+  const bumperMat = new THREE.MeshLambertMaterial({ color: bc.trim });
+  const bumper = new THREE.Mesh(bumperGeo, bumperMat);
+  bumper.position.set(0, 0.25, 2.3);
+  group.add(bumper);
+
+  group.position.set(GS.targetX, 0, 5);
+  scene.add(group);
+  player = group;
+}
+
+// ===== OBSTACLE =====
+function spawnObstacle() {
+  const types = ['truck', 'moto', 'moto', 'stall', 'car', 'car'];
+  const type = types[Math.floor(Math.random() * types.length)];
+  const lane = Math.floor(Math.random() * 4);
+  const x = GS.lanePositions[lane];
+  const group = new THREE.Group();
+
+  if (type === 'car') {
+    const bodyGeo = new THREE.BoxGeometry(1.8, 1.0, 3.5);
+    const colors = [0xE53935, 0x1E88E5, 0x43A047, 0xFB8C00, 0x8E24AA];
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    const body = new THREE.Mesh(bodyGeo, new THREE.MeshLambertMaterial({ color: c }));
+    body.position.y = 0.65;
+    group.add(body);
+    // Wheels
+    const wg = new THREE.CylinderGeometry(0.35, 0.35, 0.25, 12);
+    const wm = new THREE.MeshLambertMaterial({ color: 0x111111 });
+    [[-1.0, 1.2], [1.0, 1.2], [-1.0, -1.0], [1.0, -1.0]].forEach(([wx, wz]) => {
+      const w = new THREE.Mesh(wg, wm); w.rotation.z = Math.PI/2;
+      w.position.set(wx, 0.3, wz); group.add(w);
+    });
+  } else if (type === 'truck') {
+    const bGeo = new THREE.BoxGeometry(2.2, 1.8, 5);
+    const b = new THREE.Mesh(bGeo, new THREE.MeshLambertMaterial({ color: 0x78909C }));
+    b.position.y = 1; group.add(b);
+    const wg = new THREE.CylinderGeometry(0.45, 0.45, 0.3, 12);
+    const wm = new THREE.MeshLambertMaterial({ color: 0x111111 });
+    [[-1.2, 1.8], [1.2, 1.8], [-1.2, 0], [1.2, 0], [-1.2, -1.8], [1.2, -1.8]].forEach(([wx, wz]) => {
+      const w = new THREE.Mesh(wg, wm); w.rotation.z = Math.PI/2;
+      w.position.set(wx, 0.38, wz); group.add(w);
+    });
+  } else if (type === 'moto') {
+    const bGeo = new THREE.BoxGeometry(0.6, 0.8, 1.8);
+    const b = new THREE.Mesh(bGeo, new THREE.MeshLambertMaterial({ color: 0xFF7043 }));
+    b.position.y = 0.7; group.add(b);
+    // Rider
+    const rGeo = new THREE.BoxGeometry(0.5, 0.7, 0.5);
+    const r = new THREE.Mesh(rGeo, new THREE.MeshLambertMaterial({ color: 0x5D4037 }));
+    r.position.y = 1.5; group.add(r);
+    const wg = new THREE.CylinderGeometry(0.35, 0.35, 0.15, 12);
+    const wm = new THREE.MeshLambertMaterial({ color: 0x111111 });
+    [0.8, -0.7].forEach(wz => {
+      const w = new THREE.Mesh(wg, wm); w.rotation.z = Math.PI/2;
+      w.position.set(0, 0.3, wz); group.add(w);
+    });
+  } else { // stall
+    const sGeo = new THREE.BoxGeometry(2.0, 1.5, 1.5);
+    const s = new THREE.Mesh(sGeo, new THREE.MeshLambertMaterial({ color: 0xF57F17 }));
+    s.position.y = 0.75; group.add(s);
+    const roofGeo = new THREE.BoxGeometry(2.4, 0.1, 2);
+    const roofMesh = new THREE.Mesh(roofGeo, new THREE.MeshLambertMaterial({ color: 0xFF1744 }));
+    roofMesh.position.y = 1.55; group.add(roofMesh);
+  }
+
+  group.position.set(x, 0, -80);
+  group.userData = { type, lane, speed: 0.05 + Math.random() * 0.08 };
+  scene.add(group);
+  obstacles.push(group);
+}
+
+// ===== COIN 3D =====
+function spawnCoin() {
+  const lane = Math.floor(Math.random() * 4);
+  const x = GS.lanePositions[lane];
+  const group = new THREE.Group();
+  const geo = new THREE.CylinderGeometry(0.35, 0.35, 0.1, 16);
+  const mat = new THREE.MeshLambertMaterial({ color: 0xFFD700, emissive: 0xFFAA00, emissiveIntensity: 0.3 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = Math.PI / 2;
+  group.add(mesh);
+  group.position.set(x, 1.0, -80);
+  group.userData = { lane, collected: false };
+  scene.add(group);
+  coins3d.push(group);
+}
+
+// ===== POWERUP =====
+function spawnPowerup() {
+  const types = ['boost', 'fuel', 'shield'];
+  const type = types[Math.floor(Math.random() * types.length)];
+  const lane = Math.floor(Math.random() * 4);
+  const x = GS.lanePositions[lane];
+  const group = new THREE.Group();
+  const colors = { boost: 0xFF6B1A, fuel: 0x00C9A7, shield: 0x3F51B5 };
+  const geo = new THREE.OctahedronGeometry(0.5);
+  const mat = new THREE.MeshLambertMaterial({ color: colors[type], emissive: colors[type], emissiveIntensity: 0.5 });
+  const mesh = new THREE.Mesh(geo, mat);
+  group.add(mesh);
+  // Glow ring
+  const rGeo = new THREE.RingGeometry(0.6, 0.75, 16);
+  const rMat = new THREE.MeshBasicMaterial({ color: colors[type], side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
+  const ring = new THREE.Mesh(rGeo, rMat);
+  ring.rotation.x = Math.PI / 2;
+  group.add(ring);
+  group.position.set(x, 1.2, -80);
+  group.userData = { type, lane, collected: false };
+  scene.add(group);
+  powerups.push(group);
+}
+
+// ===== SCENERY =====
+function buildInitialScenery() {
+  for (let i = 0; i < 30; i++) {
+    spawnScenery(-(i * 15 + 10));
+  }
+}
+
+function spawnScenery(z) {
+  const side = Math.random() > 0.5 ? 1 : -1;
+  const x = side * (8 + Math.random() * 6);
+  const type = pickSceneryType();
+  const mesh = createSceneryMesh(type);
+  if (!mesh) return;
+  mesh.position.set(x, 0, z || -80);
+  mesh.userData = { scenery: true };
+  scene.add(mesh);
+  scenery.push(mesh);
+}
+
+function pickSceneryType() {
+  const types = {
+    city:     ['building', 'building', 'palm', 'sign', 'lamp'],
+    mountain: ['tree', 'tree', 'rock', 'palm'],
+    coast:    ['palm', 'palm', 'rock', 'lamp', 'building'],
+    village:  ['palm', 'tree', 'hut', 'lamp'],
+  };
+  const arr = types[GS.env] || ['palm'];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function createSceneryMesh(type) {
+  const g = new THREE.Group();
+  if (type === 'palm') {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 4 + Math.random() * 2, 6),
+      new THREE.MeshLambertMaterial({ color: 0x8D6E63 }));
+    trunk.position.y = 2; g.add(trunk);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(1.2, 8, 6),
+      new THREE.MeshLambertMaterial({ color: 0x2E7D32 }));
+    crown.position.y = 4.5; crown.scale.y = 0.5; g.add(crown);
+  } else if (type === 'tree') {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 3, 6),
+      new THREE.MeshLambertMaterial({ color: 0x5D4037 }));
+    trunk.position.y = 1.5; g.add(trunk);
+    const leaves = new THREE.Mesh(new THREE.ConeGeometry(1.8, 3.5, 8),
+      new THREE.MeshLambertMaterial({ color: 0x388E3C }));
+    leaves.position.y = 4.8; g.add(leaves);
+  } else if (type === 'building') {
+    const h = 4 + Math.random() * 10;
+    const w = 2.5 + Math.random() * 2;
+    const bGeo = new THREE.BoxGeometry(w, h, w);
+    const colors = [0xE57373, 0x64B5F6, 0x81C784, 0xFFD54F, 0xBA68C8];
+    const bMesh = new THREE.Mesh(bGeo, new THREE.MeshLambertMaterial({ color: colors[Math.floor(Math.random() * colors.length)] }));
+    bMesh.position.y = h / 2; g.add(bMesh);
+    // Windows
+    const winMat = new THREE.MeshLambertMaterial({ color: 0xFFFF88, emissive: 0x888800, emissiveIntensity: GS.weather === 'night' ? 0.8 : 0.1 });
+    for (let wy = 1.5; wy < h - 1; wy += 1.8) {
+      for (let wx = -0.5; wx <= 0.5; wx += 0.9) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.4, 0.1), winMat);
+        win.position.set(wx, wy, w/2 + 0.01); g.add(win);
+      }
+    }
+  } else if (type === 'rock') {
+    const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + Math.random() * 0.6, 0),
+      new THREE.MeshLambertMaterial({ color: 0x9E9E9E }));
+    r.position.y = 0.4; g.add(r);
+  } else if (type === 'lamp') {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 5, 6),
+      new THREE.MeshLambertMaterial({ color: 0x555555 }));
+    pole.position.y = 2.5; g.add(pole);
+    const lampGeo = new THREE.SphereGeometry(0.2, 8, 8);
+    const lampMat = new THREE.MeshLambertMaterial({ color: 0xFFFF99, emissive: 0xFFFF44, emissiveIntensity: GS.weather === 'night' ? 1.5 : 0.2 });
+    const lamp = new THREE.Mesh(lampGeo, lampMat);
+    lamp.position.y = 5.2; g.add(lamp);
+  } else if (type === 'hut') {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 3),
+      new THREE.MeshLambertMaterial({ color: 0xBCAAA4 }));
+    base.position.y = 1; g.add(base);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.5, 2, 4),
+      new THREE.MeshLambertMaterial({ color: 0x795548 }));
+    roof.position.y = 3; g.add(roof);
+  } else if (type === 'sign') {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4, 6),
+      new THREE.MeshLambertMaterial({ color: 0x888888 }));
+    pole.position.y = 2; g.add(pole);
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(2, 0.8, 0.1),
+      new THREE.MeshLambertMaterial({ color: 0xD32F2F }));
+    sign.position.y = 4.2; g.add(sign);
+  }
+  return g;
+}
+
+// ===== RAIN =====
+function buildRain() {
+  const count = 2000;
+  rainGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count * 3; i += 3) {
+    positions[i]     = (Math.random() - 0.5) * 50;
+    positions[i + 1] = Math.random() * 40;
+    positions[i + 2] = (Math.random() - 0.5) * 100;
+  }
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  rainMat = new THREE.PointsMaterial({ color: 0xBBBBFF, size: 0.08, transparent: true, opacity: 0.6 });
+  rainParticles = new THREE.Points(rainGeo, rainMat);
+  scene.add(rainParticles);
+}
+
+function updateRain() {
+  if (!rainParticles) return;
+  const pos = rainGeo.attributes.position.array;
+  for (let i = 1; i < pos.length; i += 3) {
+    pos[i] -= 0.5;
+    if (pos[i] < 0) { pos[i] = 40; }
+  }
+  rainGeo.attributes.position.needsUpdate = true;
+}
+
+// ===== ROAD SCROLL =====
+let spawnTimer = 0;
+let scenerySpawnTimer = 0;
+let coinSpawnTimer = 0;
+let powerupSpawnTimer = 0;
+
+function updateRoad(delta) {
+  const speed = GS.boost ? GS.speed * 1.8 : GS.speed;
+
+  roadPieces.forEach(p => {
+    p.position.z += speed * delta;
+    if (p.position.z > 60) p.position.z -= 480;
+  });
+
+  scenery.forEach((s, i) => {
+    s.position.z += speed * delta;
+    if (s.position.z > 60) {
+      scene.remove(s);
+      scenery.splice(i, 1);
+      spawnScenery();
+    }
+  });
+
+  obstacles.forEach((o, i) => {
+    o.position.z += (speed - o.userData.speed) * delta;
+    o.userData.speed = Math.min(o.userData.speed + 0.0001, 0.3);
+    if (o.position.z > 20) {
+      scene.remove(o); obstacles.splice(i, 1);
+    }
+  });
+
+  coins3d.forEach((c, i) => {
+    c.position.z += speed * delta;
+    c.rotation.y += 0.05;
+    if (c.position.z > 20) {
+      scene.remove(c); coins3d.splice(i, 1);
+    }
+  });
+
+  powerups.forEach((p, i) => {
+    p.position.z += speed * delta;
+    p.rotation.y += 0.04;
+    p.children[0].rotation.x += 0.03;
+    if (p.position.z > 20) {
+      scene.remove(p); powerups.splice(i, 1);
+    }
+  });
+
+  spawnTimer += delta;
+  if (spawnTimer > 1.2 - Math.min(GS.speed * 0.05, 0.8)) {
+    spawnObstacle();
+    spawnTimer = 0;
+  }
+
+  coinSpawnTimer += delta;
+  if (coinSpawnTimer > 0.7) {
+    spawnCoin();
+    if (Math.random() < 0.3) spawnCoin();
+    coinSpawnTimer = 0;
+  }
+
+  powerupSpawnTimer += delta;
+  if (powerupSpawnTimer > 8) {
+    spawnPowerup();
+    powerupSpawnTimer = 0;
+  }
+}
+
+// ===== PLAYER UPDATE =====
+function updatePlayer(delta) {
+  const lx = GS.lanePositions[GS.playerLane];
+  GS.targetX += (lx - GS.targetX) * 0.12;
+  player.position.x += (GS.targetX - player.position.x) * 0.15;
+
+  // Subtle tilt on turn
+  const diff = lx - player.position.x;
+  player.rotation.z = THREE.MathUtils.lerp(player.rotation.z, diff * -0.05, 0.1);
+  player.rotation.y = THREE.MathUtils.lerp(player.rotation.y, diff * 0.02, 0.1);
+
+  // Bounce
+  player.position.y = Math.sin(Date.now() * 0.008) * 0.03;
+
+  GS.speed = Math.min(GS.speed + 0.002 * delta * 60, GS.mode === 'relax' ? 8 : 18);
+
+  if (GS.boost) {
+    GS.boostTimer -= delta;
+    if (GS.boostTimer <= 0) { GS.boost = false; document.getElementById('boost-effect').classList.remove('active'); }
+  }
+
+  if (GS.invincible > 0) {
+    GS.invincible -= delta;
+    player.visible = Math.floor(Date.now() / 100) % 2 === 0;
+  } else {
+    player.visible = true;
+  }
+
+  GS.distance += GS.speed * delta;
+  GS.fuel = Math.max(0, GS.fuel - delta * (GS.mode === 'relax' ? 0 : 2));
+  if (GS.fuel <= 0 && GS.mode !== 'relax') triggerGameOver();
+}
+
+// ===== CAMERA UPDATE =====
+function updateCamera() {
+  const modes = [
+    { pos: { x: 0, y: 6, z: 14 }, look: { x: 0, y: 0, z: -5 } },
+    { pos: { x: 0, y: 2, z: 5.5 }, look: { x: 0, y: 1, z: -10 } },
+    { pos: { x: 8, y: 5, z: 10 }, look: { x: -2, y: 0, z: -5 } },
+  ];
+  const m = modes[GS.cameraMode];
+  camera.position.lerp(new THREE.Vector3(player.position.x + m.pos.x, m.pos.y, player.position.z + m.pos.z), 0.1);
+  camera.lookAt(new THREE.Vector3(player.position.x + m.look.x, m.look.y, player.position.z + m.look.z));
+}
+
+// ===== COLLISION =====
+function checkCollisions() {
+  if (GS.invincible > 0 || GS.mode === 'relax') return;
+  const px = player.position.x;
+  const pz = player.position.z;
+
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const o = obstacles[i];
+    const dx = Math.abs(px - o.position.x);
+    const dz = Math.abs(pz - o.position.z);
+    if (dx < 2.0 && dz < 3.5) {
+      triggerGameOver(); return;
+    }
+  }
+
+  for (let i = coins3d.length - 1; i >= 0; i--) {
+    const c = coins3d[i];
+    const dx = Math.abs(px - c.position.x);
+    const dz = Math.abs(pz - c.position.z);
+    if (dx < 1.5 && dz < 1.5) {
+      GS.coins++;
+      showCoinPopup();
+      scene.remove(c);
+      coins3d.splice(i, 1);
+    }
+  }
+
+  for (let i = powerups.length - 1; i >= 0; i--) {
+    const p = powerups[i];
+    const dx = Math.abs(px - p.position.x);
+    const dz = Math.abs(pz - p.position.z);
+    if (dx < 1.5 && dz < 1.5) {
+      applyPowerup(p.userData.type);
+      scene.remove(p);
+      powerups.splice(i, 1);
+    }
+  }
+}
+
+function applyPowerup(type) {
+  if (type === 'boost') {
+    GS.boost = true; GS.boostTimer = 5;
+    document.getElementById('boost-effect').classList.add('active');
+    showToast('⚡ SPEED BOOST!');
+  } else if (type === 'fuel') {
+    GS.fuel = Math.min(100, GS.fuel + 40);
+    showToast('⛽ FULL TANK!');
+  } else if (type === 'shield') {
+    GS.invincible = 4;
+    showToast('🛡️ SHIELD!');
+  }
+}
+
+// ===== HUD UPDATE =====
+function updateHUD() {
+  document.getElementById('hud-coins').textContent = GS.coins;
+  document.getElementById('hud-dist').textContent = Math.floor(GS.distance) + 'm';
+  document.getElementById('hud-speed').textContent = Math.floor(GS.speed * 12);
+  document.getElementById('fuel-fill').style.width = GS.fuel + '%';
+  if (GS.fuel < 20) document.getElementById('fuel-fill').style.background = 'linear-gradient(90deg, #FF1744, #FF6B1A)';
+  else document.getElementById('fuel-fill').style.background = 'linear-gradient(90deg, #00C9A7, #7FFF00)';
+}
+
+// ===== GAME OVER =====
+function triggerGameOver() {
+  if (GS.over) return;
+  GS.running = false; GS.over = true;
+  GS.score = Math.floor(GS.distance) + GS.coins * 50;
+  if (GS.score > GS.bestScore) { GS.bestScore = GS.score; localStorage.setItem('ttrh_best', GS.score); }
+  document.getElementById('go-dist').textContent = Math.floor(GS.distance);
+  document.getElementById('go-coins').textContent = GS.coins;
+  document.getElementById('go-score').textContent = GS.score;
+  document.getElementById('go-best').textContent = GS.bestScore;
+  if (GS.mode === 'time') document.getElementById('go-subtitle').textContent = 'Time is up! Great run!';
+  showScreen('gameover-screen');
+}
+
+// ===== MAIN LOOP =====
+let lastTime = 0;
+function gameLoop(time) {
+  animFrame = requestAnimationFrame(gameLoop);
+  const delta = Math.min((time - lastTime) / 1000, 0.05);
+  lastTime = time;
+  if (!GS.running || GS.paused) { renderer.render(scene, camera); return; }
+
+  updatePlayer(delta);
+  updateRoad(delta);
+  updateCamera();
+  checkCollisions();
+  updateHUD();
+  updateRain();
+
+  if (GS.mode === 'time') {
+    GS.timeLeft -= delta;
+    if (GS.timeLeft <= 0) triggerGameOver();
+    document.getElementById('hud-dist').textContent = Math.ceil(GS.timeLeft) + 's';
+  }
+
+  renderer.render(scene, camera);
+}
+
+// ===== INPUT =====
+document.addEventListener('keydown', e => {
+  if (!GS.running || GS.paused) return;
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+    if (GS.playerLane > 0) GS.playerLane--;
+  }
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+    if (GS.playerLane < 3) GS.playerLane++;
+  }
+  if (e.key === ' ' && !GS.boost) {
+    GS.boost = true; GS.boostTimer = 3;
+    document.getElementById('boost-effect').classList.add('active');
+  }
+  if (e.key === 'Escape') togglePause();
+});
+
+canvas.addEventListener('touchstart', e => {
+  GS.touchStartX = e.touches[0].clientX;
+});
+canvas.addEventListener('touchend', e => {
+  if (!GS.running || GS.paused) return;
+  const dx = e.changedTouches[0].clientX - GS.touchStartX;
+  if (Math.abs(dx) > 40) {
+    if (dx < 0 && GS.playerLane > 0) GS.playerLane--;
+    else if (dx > 0 && GS.playerLane < 3) GS.playerLane++;
+  }
+});
+
+// ===== UI HELPERS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.toggle('hidden', s.id !== id);
+  });
+  document.getElementById('hud').classList.toggle('hidden', id !== 'game-running');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('powerup-toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function showCoinPopup() {
+  const el = document.createElement('div');
+  el.className = 'coin-popup';
+  el.textContent = '+1 💰';
+  el.style.left = (30 + Math.random() * 200) + 'px';
+  el.style.top = (window.innerHeight - 200 + Math.random() * 100) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+function showWeatherBanner() {
+  const labels = { sunny: '☀️ Sunny — Se bon tan!', sunset: '🌅 Sunset — Bèl couché solèy!', rain: '🌧️ Rain — Lapli ap tonbe!', night: '🌙 Night — Lannuit lan' };
+  const el = document.getElementById('weather-banner');
+  el.textContent = labels[GS.weather] || '☀️';
+  el.style.opacity = '1';
+  setTimeout(() => el.style.opacity = '0', 3000);
+}
+
+function togglePause() {
+  GS.paused = !GS.paused;
+  document.getElementById('pause-screen').classList.toggle('hidden', !GS.paused);
+}
+
+// ===== CLEANUP =====
+function clearScene() {
+  while (scene.children.length > 0) scene.remove(scene.children[0]);
+  roadPieces = []; obstacles = []; coins3d = []; powerups = []; scenery = [];
+  rainParticles = null; rainGeo = null;
+}
+
+// ===== START GAME =====
+function startGame(mode) {
+  GS.mode = mode;
+  GS.running = false; GS.paused = false; GS.over = false;
+  GS.coins = 0; GS.distance = 0; GS.score = 0;
+  GS.speed = 4; GS.fuel = 100; GS.boost = false;
+  GS.timeLeft = 60; GS.playerLane = 1; GS.targetX = GS.lanePositions[1];
+  GS.invincible = 0;
+  spawnTimer = 0; coinSpawnTimer = 0; powerupSpawnTimer = 0; scenerySpawnTimer = 0;
+
+  clearScene();
+  initScene();
+
+  camera.position.set(0, 6, 20);
+
+  document.getElementById('mode-badge').textContent =
+    mode === 'classic' ? '🏁 CLASSIC' : mode === 'time' ? '⏱️ TIME RUSH' : '🌴 RELAX';
+
+  document.getElementById('hud').classList.remove('hidden');
+  showScreen('game-running');
+  document.getElementById('hud').classList.remove('hidden');
+
+  GS.running = true;
+  showWeatherBanner();
+  if (animFrame) cancelAnimationFrame(animFrame);
+  lastTime = performance.now();
+  gameLoop(lastTime);
+}
+
+// ===== BUTTON BINDINGS =====
+document.getElementById('btn-play').addEventListener('click', () => showScreen('mode-select'));
+document.getElementById('btn-customize').addEventListener('click', () => showScreen('customize-screen'));
+document.getElementById('btn-about').addEventListener('click', () => showScreen('about-screen'));
+document.getElementById('back-from-mode').addEventListener('click', () => showScreen('landing'));
+document.getElementById('back-from-customize').addEventListener('click', () => showScreen('landing'));
+document.getElementById('back-from-about').addEventListener('click', () => showScreen('landing'));
+
+document.getElementById('mode-classic').addEventListener('click', () => startGame('classic'));
+document.getElementById('mode-time').addEventListener('click', () => startGame('time'));
+document.getElementById('mode-relax').addEventListener('click', () => startGame('relax'));
+
+document.getElementById('pause-btn').addEventListener('click', togglePause);
+document.getElementById('resume-btn').addEventListener('click', togglePause);
+document.getElementById('restart-btn').addEventListener('click', () => startGame(GS.mode));
+document.getElementById('quit-btn').addEventListener('click', () => { GS.running = false; showScreen('landing'); });
+document.getElementById('play-again-btn').addEventListener('click', () => startGame(GS.mode));
+document.getElementById('go-menu-btn').addEventListener('click', () => { GS.running = false; showScreen('landing'); });
+
+document.getElementById('cam-btn').addEventListener('click', () => {
+  GS.cameraMode = (GS.cameraMode + 1) % 3;
+  const labels = ['📷 Chase', '🎯 Driver', '🎬 Cinematic'];
+  showToast(labels[GS.cameraMode]);
+});
+
+// ===== CUSTOMIZE BINDINGS =====
+document.querySelectorAll('#bus-styles .custom-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#bus-styles .custom-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    GS.busStyle = parseInt(card.dataset.bus);
+  });
+});
+
+document.querySelectorAll('#env-styles .custom-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#env-styles .custom-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    GS.env = card.dataset.env;
+  });
+});
+
+document.querySelectorAll('#weather-styles .custom-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#weather-styles .custom-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    GS.weather = card.dataset.weather;
+  });
+});
+
+document.getElementById('save-customize').addEventListener('click', () => showScreen('mode-select'));
+
+// ===== STARS =====
+const starsContainer = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const star = document.createElement('div');
+  star.className = 'star';
+  const size = Math.random() * 3 + 1;
+  star.style.cssText = `
+    width: ${size}px; height: ${size}px;
+    top: ${Math.random() * 70}%;
+    left: ${Math.random() * 100}%;
+    animation-delay: ${Math.random() * 3}s;
+    animation-duration: ${2 + Math.random() * 3}s;
+  `;
+  starsContainer.appendChild(star);
+}
+
+// ===== RESIZE =====
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ===== LOADING =====
+setTimeout(() => {
+  // Do a background render pass so Three.js is ready
+  clearScene();
+  initScene();
+  renderer.render(scene, camera);
+  showScreen('landing');
+}, 2200);
+
+// Idle render loop for landing page
+function idleRender() {
+  requestAnimationFrame(idleRender);
+  if (!GS.running) renderer.render(scene, camera);
+}
+idleRender();
+</script>
+</body>
+</html>
